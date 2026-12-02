@@ -223,7 +223,9 @@ test('next.config basePath + trailingSlash are applied to every URL', () => {
   assert.ok(/next\.config: basePath=\/docs, trailingSlash=true/.test(stderr));
   assert.ok(locCount(stdout, 'https://example.com/docs/'), 'home should be basePath with trailing slash, no double slash');
   assert.ok(locCount(stdout, 'https://example.com/docs/about/'));
-  assert.ok(!stdout.includes('https://example.com/about'), 'unprefixed path should not appear');
+  const urls = (stdout.match(/https?:\/\/[^\s"<]+/g) || []).map((u) => new URL(u));
+  assert.ok(urls.length > 0, 'expected URLs in the sitemap output');
+  assert.ok(!urls.some((u) => u.hostname === 'example.com' && u.pathname.startsWith('/about')), 'unprefixed path should not appear');
 });
 
 test('--robots-txt and sitemap index URLs are prefixed with basePath too', () => {
