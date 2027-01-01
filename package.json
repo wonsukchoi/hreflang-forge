@@ -1,6 +1,6 @@
 {
   "name": "hreflang-forge",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Zero-dependency CLI that scans a Next.js project and generates an i18n-aware sitemap.xml with hreflang alternates",
   "license": "MIT",
   "repository": {

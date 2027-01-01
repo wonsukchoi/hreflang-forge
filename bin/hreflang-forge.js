@@ -409,6 +409,19 @@ function applyPathOptions(urlPath, { basePath, trailingSlash }) {
 
 // ---------- Route -> URL expansion ----------
 
+// Names projects commonly give the top-level locale folder: app/[locale],
+// app/[lang] (used in the Next.js docs), and so on.
+const LOCALE_SEGMENTS = new Set(['[locale]', '[lang]', '[language]', '[lng]']);
+
+// Renames a route's leading locale segment to the canonical [locale], so the
+// rest of the tool only has to know one name. Only called when locales were
+// detected: without them, [lang] is an ordinary dynamic segment.
+function normalizeLocaleSegment(route) {
+  if (!LOCALE_SEGMENTS.has(route.segments[0])) return route;
+  const segments = ['[locale]', ...route.segments.slice(1)];
+  return { ...route, segments, path: '/' + segments.join('/') };
+}
+
 function localizeAppRoute(route, locales, defaultLocale, useLocalePrefixSegment) {
   // If the app router already encodes locale via a [locale] top-level segment,
   // substitute it per-locale instead of prefixing the URL.
@@ -830,6 +843,7 @@ function main() {
   });
 
   const i18n = detectLocales(args.dir);
+  if (i18n) routes = routes.map(normalizeLocaleSegment);
   const nextConfig = detectNextConfigOptions(args.dir);
   const params = args.params ? loadParams(args.params) : null;
 
