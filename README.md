@@ -96,7 +96,8 @@ data source to resolve. The locale segment itself doesn't count as
 dynamic — it's resolved from your locale list automatically.
 
 For anything else, pass `--params <file.json>` mapping each route's
-**content path template** (locale-agnostic — drop any locale segment) to
+**content path template** (locale-agnostic — when locales are detected, drop the
+leading locale segment) to
 an array of values:
 
 ```json
