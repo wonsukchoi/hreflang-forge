@@ -227,6 +227,10 @@ npm test
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see
 [SECURITY.md](SECURITY.md). Release history: [CHANGELOG.md](CHANGELOG.md).
 
+## Author
+
+Built by [Wonsuk Choi](https://wonsukchoi.com), who builds websites and web apps with AI agents.
+
 ## License
 
 MIT
