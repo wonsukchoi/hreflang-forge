@@ -85,6 +85,53 @@ test('app router: priority reflects route depth', () => {
   assert.ok(aboutBlock.includes('<priority>0.9</priority>'), 'about should be priority 0.9');
 });
 
+// ---------- App Router + other names for the locale segment ----------
+
+// Copies the app-locale fixture with its [locale] folder renamed.
+function withLocaleFolder(name, fn) {
+  const src = path.join(FIXTURES, 'app-locale');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hreflang-forge-'));
+  try {
+    for (const rel of ['page.tsx', 'about/page.tsx', 'blog/[slug]/page.tsx']) {
+      const dest = path.join(dir, 'app', name, rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(src, 'app', '[locale]', rel), dest);
+    }
+    fs.copyFileSync(path.join(src, 'i18n.ts'), path.join(dir, 'i18n.ts'));
+    fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+for (const name of ['[lang]', '[language]', '[lng]']) {
+  test(`app router: ${name} gives the same sitemap as [locale]`, () => {
+    withLocaleFolder(name, (dir) => {
+      const common = ['--base-url', 'https://example.com', '--dry-run', '--params', path.join(FIXTURES, 'app-locale', 'params.json')];
+      const expected = run(['--dir', path.join(FIXTURES, 'app-locale'), ...common]);
+      const actual = run(['--dir', dir, ...common]);
+      assert.ok(locCount(actual.stdout, 'https://example.com/ko/blog/hello-world'));
+      assert.strictEqual(actual.stdout, expected.stdout);
+    });
+  });
+}
+
+test('app router: [lang] stays an ordinary dynamic segment when no locales are detected', () => {
+  withLocaleFolder('[lang]', (dir) => {
+    fs.unlinkSync(path.join(dir, 'i18n.ts'));
+    const { stdout, stderr } = run(['--dir', dir, '--base-url', 'https://example.com', '--dry-run']);
+    assert.ok(!stdout.includes('<loc>'), 'no URL should be generated');
+    assert.ok(/3 dynamic template\(s\) skipped/.test(stderr));
+  });
+});
+
+test('app router: a leading segment that is not a locale name stays dynamic', () => {
+  withLocaleFolder('[tenant]', (dir) => {
+    const { stdout } = run(['--dir', dir, '--base-url', 'https://example.com', '--dry-run']);
+    assert.ok(!stdout.includes('<loc>'), 'no URL should be generated');
+  });
+});
+
 // ---------- Pages Router + legacy next.config i18n ----------
 
 test('pages router: default locale unprefixed, other locale prefixed', () => {

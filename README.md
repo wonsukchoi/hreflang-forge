@@ -57,13 +57,14 @@ Writes to `public/sitemap.xml` by default.
 
 If no locales are detected, a plain sitemap is generated with no hreflang alternates.
 
-**App Router + `[locale]` segment** — if a route's first segment is literally
-`[locale]`, the tool treats it as the locale slot: it substitutes each
+**App Router + locale segment** — if a route's first segment is `[locale]`,
+`[lang]`, `[language]` or `[lng]`, and locales were detected, the tool treats
+it as the locale slot: it substitutes each
 detected locale into that segment rather than treating it as an unresolvable
 dynamic param. This matches the standard `next-intl` / App Router i18n setup.
 
 **Prefix-based locale routing** — for Pages Router legacy i18n (or App Router
-projects without a `[locale]` segment), locale-prefixed URLs are assumed:
+projects without a locale segment), locale-prefixed URLs are assumed:
 `defaultLocale` is unprefixed (`/about`), other locales are prefixed
 (`/fr/about`) — matching Next.js's default `i18n` behavior. Pass
 `--default-locale-prefix` if your setup prefixes every locale, including the
@@ -91,11 +92,11 @@ under it. No flag needed; this is detected automatically alongside i18n.
 ## Dynamic routes
 
 Routes with dynamic segments (`[slug]`, `[id]`, `[...slug]`, etc.) need a
-data source to resolve. The `[locale]` segment itself doesn't count as
+data source to resolve. The locale segment itself doesn't count as
 dynamic — it's resolved from your locale list automatically.
 
 For anything else, pass `--params <file.json>` mapping each route's
-**content path template** (locale-agnostic — drop any `[locale]` segment) to
+**content path template** (locale-agnostic — drop any locale segment) to
 an array of values:
 
 ```json
